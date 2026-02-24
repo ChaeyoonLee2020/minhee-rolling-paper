@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Great+Vibes&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+    <title>민희님! 생일 축하드려요✨</title>
+    <style>
+        /* 기본 배경: 깊은 네이비와 밤하늘 무드 */
+        body {
+            background-color: #0a1128;
+            background-image: radial-gradient(circle at 50% 0%, #1a2a5c 0%, #0a1128 70%);
+            font-family: 'Gowun Dodum', sans-serif;
+            padding: 50px 20px;
+            color: #fff9e6;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        /* 마법 가루 */
+        .magic-dust {
+            position: fixed;
+            top: -10px;
+            background-color: #ffd700;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #ffd700, 0 0 15px #fff;
+            pointer-events: none;
+            animation: fall linear infinite;
+            z-index: 1;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-10px) scale(0.5); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 0.8; }
+            100% { transform: translateY(100vh) scale(1.2); opacity: 0; }
+        }
+
+        /* 메인 타이틀 */
+        h1 {
+            text-align: center;
+            font-family: 'Playfair Display', serif;
+            font-size: 3em;
+            color: #ffd700;
+            margin-bottom: 10px;
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+            position: relative;
+            z-index: 2;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 1.1em;
+            color: #ffecb3;
+            margin-bottom: 50px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* 스토리 보드 (9개 그리드) */
+        .story-board {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 30px;
+            max-width: 1300px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* 개별 카드 */
+        .card {
+            background: #fffdf2;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5), inset 0 0 0 2px #d4af37;
+            color: #2c3e50;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 15px 35px rgba(255, 215, 0, 0.3), inset 0 0 0 2px #ffd700;
+        }
+
+        .click-hint {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.8em;
+            color: #b08d57;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+        .card:hover .click-hint { opacity: 1; }
+
+        .rose-icon {
+            position: absolute;
+            top: -15px;
+            right: -15px;
+            font-size: 2em;
+            filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.3));
+        }
+
+        /* 프롬프트 주문 박스 */
+        .prompt-box {
+            background-color: #f8f1d7;
+            border-left: 4px solid #d4af37;
+            padding: 12px 15px;
+            border-radius: 0 4px 4px 0;
+            font-size: 0.85em;
+            color: #5d4037;
+            margin-bottom: 20px;
+            font-style: italic;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.03);
+        }
+        .prompt-title {
+            font-weight: bold;
+            color: #b8860b;
+            margin-bottom: 5px;
+            display: block;
+            font-style: normal;
+        }
+
+        /* === 제미나이 미디어 및 텍스트 전용 클래스 === */
+        .gemini-image img, .gemini-video video {
+            width: 100%;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            border: 1px solid #e0d0a0;
+        }
+
+        .gemini-audio audio {
+            width: 100%;
+            margin-bottom: 15px;
+            height: 40px;
+        }
+
+        .gemini-text {
+            line-height: 1.7;
+            font-size: 1.05em;
+            flex-grow: 1;
+            margin-bottom: 20px;
+        }
+        /* ========================================= */
+
+        .author {
+            text-align: right;
+            font-weight: bold;
+            color: #0a1128;
+            padding-top: 15px;
+            border-top: 1px dashed #d4af37;
+        }
+
+        /* 모달(Modal) 창 */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(10, 17, 40, 0.85);
+            backdrop-filter: blur(5px);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active { display: flex; opacity: 1; }
+
+        .modal-content {
+            background: #fffdf2;
+            width: 100%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border-radius: 12px;
+            padding: 40px;
+            position: relative;
+            box-shadow: 0 0 50px rgba(255, 215, 0, 0.4), inset 0 0 0 3px #d4af37;
+            transform: scale(0.8);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.active .modal-content { transform: scale(1); }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 25px;
+            font-size: 2.5em;
+            color: #0a1128;
+            cursor: pointer;
+            transition: color 0.2s;
+            line-height: 1;
+        }
+        .close-btn:hover { color: #b8860b; }
+
+        .modal-content img, .modal-content video {
+            max-height: 50vh;
+            object-fit: contain;
+            background-color: #f8f1d7;
+        }
+        .modal-content.click-hint {color: #8c6b3b; /* 조금 더 짙은 앤틱 골드/브라운 */
+        }
+        /* 모달 창 안의 제미나이 텍스트(본문) 색상 진하게 고정 */
+.modal-content .gemini-text {
+    color: #2c3e50; /* 어두운 네이비/회색 톤으로 가독성 확보 */
+}
+    </style>
+</head>
+<body>
+
+    <h1>✨ Happy Birthday Minhee ✨</h1>
+    <div class="subtitle">🌹민희님의 생일을 축하합니다! Google Play 팀이 준비한 롤링페이퍼를 열어보세요!🌹</div>
+
+    <div class="story-board">
+        
+        <div class="card">
+            <div class="rose-icon">🌹</div>
+            <div class="prompt-box">
+                <span class="prompt-title">🪄 민희님을 생각하며 쓴 제미나이 프롬프트:</span>
+                "디즈니 스타일의 생일 축하 음악, 'Happy Birthday Minhee'를 주제로 한 순수한 동심과 가슴 벅찬 기쁨을 담은 서정적인 포르투갈 음악 Fado, 안드로이드와 함께하면 언젠간 다시 포르투갈을 갈 수 있다는 희망 표현. 포트 와인, 나타, 뽈뽀 등 포르투갈에서 맛볼 수 있는 맛있는 음식을 가사에 포함."
+            </div>
+            <div class="gemini-image">
+                <img src="Gemini_Generated_Image_7fqiee7fqiee7fqi.png" alt="여유를 즐기는 민희님 이미지">
+            </div>
+            <div class="gemini-audio">
+                <audio controls><source src="Minhee_s_Portuguese_Birthday_Dream.mp3" type="audio/mpeg"></audio>
+            </div>
+            <div class="gemini-text">
+                민희님! 생일축하드려용:) 민희님이 좋아하실 법한 것들을 꽉꽉 눌러담았어요. 달콤한 나타😋 길만 걸으셔요! 행복 충만 2026 되기를...! 아자스!🌼            </div>
+            <div class="author">☕ 민희님과 학연으로 연결된 누군가 </div>
+            <div class="click-hint">클릭해서 크게 보기 ✨</div>
+        </div>
+
+        <div class="card">
+            <div class="rose-icon">🕯️</div>
+            <div class="prompt-box">
+                <span class="prompt-title">🪄 민희님의 생일을 축하하며 쓴 제미나이 프롬프트:</span>
+                "[전체 스타일 설명]구글 안드로이드 캐릭터가 주인공, 4분할 디즈니 스케치 스타일의 일러스트. 전체적으로 부드러운 수채화 풍의 채색. 파스텔 톤의 따뜻하고 동화적인 분위기이며, 각 장면은 연한 크림색 테두리로 구분됨. 이미지의 우측 하단에는 'Happy Birthday, Minhee'가 Cursive로 적혀있음
+                [패널별 상세 묘사] 
+패널 1 (좌측 상단): 아름다운 폴리네시아의 해질녘 해변이 배경. 선글라스를 쓴 안드로이드 로봇이 나무 선베드에 누워 휴식을 취하고 있음. 옆의 작은 테이블 위에는 촛불이 켜진 분홍색 생일 케이크와 칵테일이 놓여져 있음.
+패널 2 (우측 상단): 라푼젤처럼 긴 금발 머리를 한 안드로이드 로봇이 성벽 창가에서 밖을 내다보고 있음. 창틀에는 생일 케이크가 놓여져 있음. 좌측 배경은 동화 속 성이 보이고, 황혼의 하늘에는 수많은 풍등이 떠 있음.
+패널 3 (좌측 하단): 북유럽 배경의 눈 덮인 겨울 풍경 속 얼어붙은 호수 위에서 목도리를 한 안드로이드 로봇이 스케이트를 타고 있음. 배경의 좌측엔 북유럽 배경의 성이 있고, 우측 빈 밤하늘에는 화려한 불꽃놀이가 터지며 **'HAPPY BIRTHDAY'**라는 글자를 형상화함.
+패널 4 (우측 하단): 뮬란 배경의 전통 여성 복장을 한 안드로이드 로봇이 갈색 말을 타고 벚꽃이 핀 초록 평야를 달리고 있음. 나무에 걸린 붉은 깃발에는 한자로 생일 축하 메시지가 적혀 있음."
+            </div>
+            <div class="gemini-image">
+                <img src="Gemini_Generated_Image_ty9sfrty9sfrty9s.jpeg" alt="민희님 네 컷 만화 이미지">
+            </div>
+            <div class="gemini-text">
+                민희님, 생일 축하드려요! 이미지 속의 안드로이드 봇처럼 올해도 행복하고 특별한 순간을 꽉꽉 채워 누리시기를 바라며 이미지를 만들어봤습니다ㅎㅎ 오늘 하루 즐거운 일만 가득한 신나는 생일의 주인공이 되시길 바랄게요!
+            </div>
+            <div class="author">🕯️ 민희님 저 누구일까요?</div>
+            <div class="click-hint">클릭해서 크게 보기 ✨</div>
+        </div>
+
+        <div class="card">
+            <div class="rose-icon">🕰️</div>
+            <div class="prompt-box">
+                <span class="prompt-title">🪄 민희님에게 거는 주문:</span>
+                "디즈니 좋아하는 민희를 위한 미녀와 야수의 야수가 말해주는 덕담좀 뽑아봐. 성격/스타일은 미녀와 야수 디즈니판의 야수 느낌으로다가"
+            </div>
+            <div class="gemini-image">
+                <img src="Gemini_Generated_Image_h4s9beh4s9beh4s9.png" alt="야수의 덕담 이미지">
+            </div>
+            <div class="gemini-text">
+                민희... 남들이 하는 말에 너무 휘둘리지 마라. 겉모습은 변하기 마련이지. 중요한 건 네 안에 있는 그 빛나는 마음이야. 나조차도 보지 못했던 내 진심을 벨이 찾아줬듯이, 너도 너의 진정한 가치를 믿고 나아가길 바란다. 생일 축하한다.
+            </div>
+            <div class="author">🕰️ 야수형</div>
+            <div class="click-hint">클릭해서 크게 보기 ✨</div>
+        </div>
+
+        <div class="card">
+            <div class="rose-icon">☕</div>
+            <div class="prompt-box">
+                <span class="prompt-title">🪄 민희님께 닿기를.. 제미나이 프롬프트:</span>
+                "제미나이, 드라마 작가가 된 민희님의 첫 번째 드라마에 대한 시놉시스를 상상해서 만들어줘. 액자식 구성으로다가 드라마의 주인공 이름은 이민희, 여성, 35세, 현재 글로벌 기업의 마케터이지만 작가가 되고 싶어! 꿈을 향해 현실세계 탈출! 퇴사하고 글 써서 대박나는 그녀에 대한 이야기를 한 문단의 시놉시스로 적어줘. 여기에 플러스 알파로 너가 잼난거 넣어서 줘."
+            </div>
+             <div class="gemini-image">
+                <img src="Gemini_Generated_Image_anof23anof23anof.png" alt="민희님 드라마 주인공 이미지">
+            </div>
+            <div class="gemini-text">
+              📺 드라마 제목: [로그아웃: 현실 너머의 베스트셀러]
+글로벌 기업 안드로이드 마케팅 팀에서 '영혼 가출' 상태로 KPI와 씨름하던 35세 이민희는 어느 날, 상사의 갈굼이 극에 달한 순간 회의실 화이트보드에 사직서 대신 차기작 로그라인을 갈기고 회사를 뛰쳐나옵니다. 퇴직금을 탈탈 털어 마련한 집필실에서 그녀가 써 내려가는 소설은 아이러니하게도 본인이 그토록 탈출하고 싶어 했던 마케팅 현장을 배경으로 한 초능력 오피스 활극. 소설 속 주인공 '민희'가 데이터 수치로 빌런들을 처단하며 승승장구할수록 현실의 민희에게도 기이한 행운들이 찾아오기 시작하고, 마침내 소설의 결말이 완성되는 순간 현실의 그녀 역시 상상도 못 한 반전과 함께 **'업계 전설'**로 추앙받는 작가로 화려하게 등판하며 완벽한 인생 로그인을 완료합니다.
+                민희님 생일축하드려요~~~ 🩷🩷
+            </div>
+            <div class="author">🏰 민희님의 팬</div>
+            <div class="click-hint">클릭해서 크게 보기 ✨</div>
+        </div>
+
+        <div class="card">
+            <div class="rose-icon">🪶</div>
+            <div class="prompt-box">
+                <span class="prompt-title">🪄 제미나이 마법 주문:</span>
+                "안드로이드봇 두개가 부산 지스타 구글플레이 행사장에서 무대에 올라서 관중을 바라보며 발표하는 사진을 만들어줘."
+            </div>
+            <div class="gemini-image">
+                <img src="Gemini_Generated_Image_75xvgw75xvgw75xv.jpeg" alt="민희님 지스타 이미지">
+            </div>
+            <div class="gemini-text">
+               역시 빠른 생일자여서 가장 먼저 생일을 맞이하셨군요. 너무 축하드립니다. 올해도 함께 지스타 멋지게 꾸며보아요.!
+            </div>
+            <div class="author">🪶 P&E 팀에서의 민희님의 비밀 짝궁</div>
+            <div class="click-hint">클릭해서 크게 보기 ✨</div>
+        </div>
+
+        <div class="card">
+            <div class="rose-icon">👗</div>
+            <div class="prompt-box">
+                <span class="prompt-title">🪄 민희님을 위한 프롬프트:</span>
+                "[사진 1]에 있는 안드로이드봇에 [사진2]의 민희님 얼굴만 자연스럽게 합성한 후 브레이크댄스 추는 영상 만들어줘. 브레이크 댄스를 출 때 반짝반짝 꽃가루가 휘날리게 해줘"
+            </div>
+            <div class="gemini-video">
+                <video controls><source src="얼굴_합성_브레이크댄스_영상.mp4" type="video/mp4"></video>
+            </div>
+            <div class="gemini-text">
+                민희님 생일 축하해요! 올해는 더 같이 재밌게 많이 놀아요~!
+            </div>
+            <div class="author">👗 동기</div>
+            <div class="click-hint">클릭해서 크게 보기 ✨</div>
+        </div>
+
+        <div class="card">
+            <div class="rose-icon">🪞</div>
+            <div class="prompt-box">
+                <span class="prompt-title">🪄 민희님을 위한 행복한 생일 프롬프트:</span>
+                "'Happy Birthday'라는 글자가 깃발에 보이고 뜨개질로 완성된 작고 귀여운 오리들이 합창하며 생일축하하는 영상"
+            </div>
+            <div class="gemini-video">
+                <video controls><source src="Video_Edit_Birthday_Flag_Added.mp4" type="video/mp4"></video>
+            </div>
+            <div class="gemini-text">
+                민희님~! 행복한 생일보내셔요! 귀여운 오리들의 생일 축하 합창으로 기분 좋게 생일 보내시길! 몸 조심하셔요🥹            </div>
+            <div class="author">🪞 가까이에 있는 팀원</div>
+            <div class="click-hint">클릭해서 크게 보기 ✨</div>
+        </div>
+
+        <div class="card">
+            <div class="rose-icon">🐶</div>
+            <div class="prompt-box">
+                <span class="prompt-title">🪄 제미나이 프롬프트:</span>
+                "아련하고 아름다운 흑백 민희님 이미지, 안드로이드 팀 암실 창살 그림자가 얼굴에 드리운다."
+            </div>
+            <div class="gemini-image">
+                <img src="Gemini_Generated_Image_nut31anut31anut3.jpeg" alt="아련한 민희님 이미지">
+            </div>
+            <div class="gemini-text">
+                민희님 생일 축하해요!
+            </div>
+            <div class="author">🐶 내 마음 속에 저장이</div>
+            <div class="click-hint">클릭해서 크게 보기 ✨</div>
+        </div>
+
+        <div class="card">
+            <div class="rose-icon">✨</div>
+            <div class="prompt-box">
+                <span class="prompt-title">🪄 따끈따끈한 제미나이 프롬프트:</span>
+                "민희님에게 마법같은 생일을 선물하는 이미지, 세계여행과 휴가를 독려하는 이미지"
+            </div>
+            <div class="gemini-image">
+                <img src="Gemini_Generated_Image_v3ylvtv3ylvtv3yl.jpeg" alt="마법같은 민희님 이미지">
+            </div>
+            <div class="gemini-text">
+                민희님 생일 축하해요! 올 한해 남편과 함께 즐거운 여행 많이 하며 추억 많이 쌓길 바래요!
+            </div>
+            <div class="author">✨ 플레이팀의 제왕</div>
+            <div class="click-hint">클릭해서 크게 보기 ✨</div>
+        </div>
+
+    </div>
+
+    <div class="modal-overlay" id="modal">
+        <div class="modal-content">
+            <span class="close-btn" id="closeBtn">&times;</span>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <script>
+        function createDust() {
+            const dust = document.createElement('div');
+            dust.classList.add('magic-dust');
+            const size = Math.random() * 4 + 2;
+            dust.style.width = `${size}px`;
+            dust.style.height = `${size}px`;
+            dust.style.left = `${Math.random() * 100}vw`;
+            dust.style.animationDuration = `${Math.random() * 3 + 3}s`;
+            dust.style.opacity = Math.random();
+            document.body.appendChild(dust);
+            setTimeout(() => dust.remove(), 6000);
+        }
+        setInterval(createDust, 200);
+
+        const cards = document.querySelectorAll('.card');
+        const modal = document.getElementById('modal');
+        const modalBody = document.getElementById('modalBody');
+        const closeBtn = document.getElementById('closeBtn');
+
+        cards.forEach(card => {
+            card.addEventListener('click', (e) => {
+                if(e.target.tagName === 'AUDIO' || e.target.tagName === 'VIDEO' || e.target.tagName === 'INPUT') return; 
+                modalBody.innerHTML = card.innerHTML;
+                modal.classList.add('active');
+            });
+        });
+
+        closeBtn.addEventListener('click', () => {
+            modal.classList.remove('active');
+            modalBody.innerHTML = '';
+        });
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.classList.remove('active');
+                modalBody.innerHTML = '';
+            }
+        });
+    </script>
+</body>
+</html>
